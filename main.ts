@@ -1,4 +1,4 @@
-import { App, FuzzySuggestModal, MarkdownView, Menu, Notice, Plugin, PluginSettingTab, Setting, TFile } from 'obsidian';
+import { App, FuzzySuggestModal, MarkdownView, Menu, Notice, Platform, Plugin, PluginSettingTab, Setting, TFile } from 'obsidian';
 import type { Editor, SettingDefinitionItem } from 'obsidian';
 
 import { DEFAULT_ENGINES, buildUrl, cleanQuery, engineProblem, formatEngines, parseEngines, shorten } from './src/logic.ts';
@@ -65,7 +65,7 @@ export default class WebSearchMenuPlugin extends Plugin {
     // Reading view has no workspace event for its context menu, so listen for the
     // right click itself. It only acts on selected text inside a note's reading
     // view and never stops the click, so Obsidian's own menu and other plugins still run.
-    this.registerDomEvent(document, 'contextmenu', (evt) => this.onReadingMenu(evt), true);
+    this.registerDomEvent(activeDocument, 'contextmenu', (evt) => this.onReadingMenu(evt), true);
     this.registerEvent(
       this.app.workspace.on('file-menu', (menu, file) => {
         if (!(file instanceof TFile) || file.extension !== 'md') return;
@@ -104,6 +104,18 @@ export default class WebSearchMenuPlugin extends Plugin {
     const query = cleanQuery(target.ownerDocument.defaultView?.getSelection()?.toString() ?? '');
     if (!query) return;
     const menu = new Menu();
+    if (Platform.isLinux) {
+      // On Linux (Wayland in particular) a second menu opened over Obsidian's own does not
+      // receive clicks, so there we replace it: one menu with Copy and the search items.
+      evt.preventDefault();
+      evt.stopPropagation();
+      const selected = target.ownerDocument.defaultView?.getSelection()?.toString() ?? '';
+      menu.addItem((item) =>
+        item.setTitle('Copy').setIcon('copy').onClick(() => {
+          void navigator.clipboard.writeText(selected);
+        }),
+      );
+    }
     this.addMenuItems(menu, query);
     menu.showAtMouseEvent(evt);
   }

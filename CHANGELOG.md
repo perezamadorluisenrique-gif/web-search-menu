@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.1.2
+
+- Reading view on Linux: the search items no longer open as a second menu behind Obsidian's own (on Ubuntu with Wayland they did not respond to clicks). There the plugin now shows a single menu with Copy and the search items.
+
 ## 0.1.1
 
 - Reading view: right-clicking selected text now offers the same search items as the editor.
