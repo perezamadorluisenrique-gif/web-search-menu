@@ -1,6 +1,7 @@
 import { App, FuzzySuggestModal, MarkdownView, Menu, Notice, Platform, Plugin, PluginSettingTab, Setting, TFile } from 'obsidian';
 import type { Editor, SettingDefinitionItem } from 'obsidian';
 
+import { t } from './src/i18n.ts';
 import { DEFAULT_ENGINES, buildUrl, cleanQuery, engineProblem, formatEngines, parseEngines, shorten } from './src/logic.ts';
 import type { Engine } from './src/logic.ts';
 import { moreDefinitions, renderMore } from './src/more-link.ts';
@@ -33,25 +34,25 @@ export default class WebSearchMenuPlugin extends Plugin {
 
     this.addCommand({
       id: 'search-selection',
-      name: 'Search the web for the selection',
+      name: t('command.searchSelection'),
       icon: 'search',
       checkCallback: (checking) => this.ifQuery(checking, () => this.selectionText(), (q) => this.searchWith(this.defaultEngine(), q)),
     });
     this.addCommand({
       id: 'search-selection-with',
-      name: 'Search the web for the selection with...',
+      name: t('command.searchSelectionWith'),
       icon: 'globe',
       checkCallback: (checking) => this.ifQuery(checking, () => this.selectionText(), (q) => this.pickAndSearch(q)),
     });
     this.addCommand({
       id: 'search-title',
-      name: 'Search the web for the note title',
+      name: t('command.searchTitle'),
       icon: 'file-search',
       checkCallback: (checking) => this.ifQuery(checking, () => this.activeTitle(), (q) => this.searchWith(this.defaultEngine(), q)),
     });
     this.addCommand({
       id: 'search-title-with',
-      name: 'Search the web for the note title with...',
+      name: t('command.searchTitleWith'),
       icon: 'globe',
       checkCallback: (checking) => this.ifQuery(checking, () => this.activeTitle(), (q) => this.pickAndSearch(q)),
     });
@@ -90,10 +91,10 @@ export default class WebSearchMenuPlugin extends Plugin {
     const shown = [def, ...this.settings.engines.filter((e) => e !== def)].slice(0, Math.max(1, this.settings.menuEngines));
     menu.addSeparator();
     for (const engine of shown) {
-      menu.addItem((item) => item.setTitle(`Search ${engine.name} for “${label}”`).setIcon('search').onClick(() => this.searchWith(engine, query)));
+      menu.addItem((item) => item.setTitle(t('menu.search', { engine: engine.name, text: label })).setIcon('search').onClick(() => this.searchWith(engine, query)));
     }
     if (this.settings.engines.length > shown.length) {
-      menu.addItem((item) => item.setTitle('Search the web with...').setIcon('globe').onClick(() => this.pickAndSearch(query)));
+      menu.addItem((item) => item.setTitle(t('menu.searchWith')).setIcon('globe').onClick(() => this.pickAndSearch(query)));
     }
   }
 
@@ -111,7 +112,7 @@ export default class WebSearchMenuPlugin extends Plugin {
       evt.stopPropagation();
       const selected = target.ownerDocument.defaultView?.getSelection()?.toString() ?? '';
       menu.addItem((item) =>
-        item.setTitle('Copy').setIcon('copy').onClick(() => {
+        item.setTitle(t('menu.copy')).setIcon('copy').onClick(() => {
           void navigator.clipboard.writeText(selected);
         }),
       );
@@ -123,7 +124,7 @@ export default class WebSearchMenuPlugin extends Plugin {
   private searchWith(engine: Engine, query: string) {
     const url = buildUrl(engine.url, query);
     if (!url) {
-      new Notice(`Could not search ${engine.name}: check its address in the settings.`);
+      new Notice(t('notice.badAddress', { engine: engine.name }));
       return;
     }
     window.open(url);
@@ -168,7 +169,7 @@ class EnginePicker extends FuzzySuggestModal<Engine> {
     private choose: (engine: Engine) => void,
   ) {
     super(app);
-    this.setPlaceholder(`Search the web for “${shorten(query, 40)}” with...`);
+    this.setPlaceholder(t('picker.placeholder', { text: shorten(query, 40) }));
   }
 
   getItems(): Engine[] {
@@ -186,12 +187,12 @@ class EnginePicker extends FuzzySuggestModal<Engine> {
 
 const TEXT = {
   engines: {
-    name: 'Search engines',
-    desc: 'One per line: a name, a bar, then the address with {query} where the search text goes. Example: Google | https://www.google.com/search?q={query}. The first one is the default. Empty goes back to the built-in list.',
+    name: t('setting.engines.name'),
+    desc: t('setting.engines.desc', { placeholder: '{query}', example: 'Google | https://www.google.com/search?q={query}' }),
   },
   menuEngines: {
-    name: 'Engines in the menu',
-    desc: 'How many engines get their own item in the right-click menu. The others are one click away under the picker item.',
+    name: t('setting.menuEngines.name'),
+    desc: t('setting.menuEngines.desc'),
   },
 };
 

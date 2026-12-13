@@ -4,6 +4,8 @@ Search the web for selected text or the note title from the right-click menu, wi
 
 ![Right-click menu with Search Google, Search DuckDuckGo and Search the web with](https://raw.githubusercontent.com/perezamadorluisenrique-gif/web-search-menu/main/docs/screenshot.png)
 
+**Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting. A translation that reads wrong? [Open an issue](https://github.com/perezamadorluisenrique-gif/web-search-menu/issues/new/choose) with the text and what it should say.
+
 ## Usage
 
 Select some text and right-click: the menu gets **Search Google for “your words”** and a second engine, plus **Search the web with...** to pick any other engine from your list. Right-click a note in the file explorer, or a tab, to search for its title.
