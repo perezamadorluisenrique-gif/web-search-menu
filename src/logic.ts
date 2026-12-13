@@ -1,5 +1,7 @@
 // Pure logic: no `obsidian` import, so tests/ can run it under plain Node.
 
+import { t } from './i18n.ts';
+
 export interface Engine {
   name: string;
   /** A web address with `{query}` where the search text goes. */
@@ -39,9 +41,9 @@ export function buildUrl(template: string, query: string): string | null {
 
 /** Why an engine line is not usable, or null when it is. */
 export function engineProblem(engine: Engine): string | null {
-  if (!engine.name.trim()) return 'it has no name';
-  if (!/^https?:\/\//i.test(engine.url)) return 'the address must start with http:// or https://';
-  if (!engine.url.includes(QUERY)) return `the address must contain ${QUERY}`;
+  if (!engine.name.trim()) return t('problem.noName');
+  if (!/^https?:\/\//i.test(engine.url)) return t('problem.badScheme');
+  if (!engine.url.includes(QUERY)) return t('problem.noPlace', { placeholder: QUERY });
   return null;
 }
 
@@ -65,8 +67,8 @@ export function parseEngines(text: string): ParsedEngines {
     const bar = line.indexOf('|');
     const engine = bar < 0 ? { name: '', url: line } : { name: line.slice(0, bar).trim(), url: line.slice(bar + 1).trim() };
     const problem = engineProblem(engine);
-    if (problem) problems.push(`Line ${i + 1} was skipped: ${problem}.`);
-    else if (engines.some((e) => e.name.toLowerCase() === engine.name.toLowerCase())) problems.push(`Line ${i + 1} was skipped: "${engine.name}" is already listed.`);
+    if (problem) problems.push(t('problem.skipped', { line: i + 1, problem }));
+    else if (engines.some((e) => e.name.toLowerCase() === engine.name.toLowerCase())) problems.push(t('problem.duplicate', { line: i + 1, name: engine.name }));
     else engines.push(engine);
   });
   return { engines, problems };
